@@ -5,15 +5,26 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Ma Boutique — Collection &amp; Commande WhatsApp</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23065f46'/%3E%3Cpath d='M16 26l4-10h24l4 10M16 26c0 3 2.5 5 5.5 5S27 29 27 26c0 3 2.5 5 5 5s5-2 5-5c0 3 2.5 5 5.5 5s5.5-2 5.5-5M20 31v17h24V31M28 48V37h8v11' fill='none' stroke='%23ffffff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
   <style>
+    :root {
+      --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-display: 'Fraunces', Georgia, Cambria, "Times New Roman", serif;
+    }
     body {
-      font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: var(--font-sans);
       background-color: #faf9f6;
       color: #18181b;
       -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    .font-display {
+      font-family: var(--font-display);
     }
     .wa-green { background-color: #25D366; }
     .wa-green:hover { background-color: #1ebe5d; }
@@ -26,6 +37,77 @@
       background-size: cover;
       background-position: center;
     }
+
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marqueeScroll 28s linear infinite;
+    }
+    .marquee-wrap:hover .marquee-track {
+      animation-play-state: paused;
+    }
+
+    @keyframes floatOrb {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-14px) scale(1.06); }
+    }
+    .animate-orb {
+      animation: floatOrb 7s ease-in-out infinite;
+    }
+    .animate-orb-delayed {
+      animation: floatOrb 9s ease-in-out 2s infinite;
+    }
+
+    .nav-link {
+      position: relative;
+      padding-bottom: 2px;
+    }
+    .nav-link::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -2px;
+      width: 0%;
+      height: 2px;
+      border-radius: 9999px;
+      background-color: #065f46;
+      transition: width 0.25s ease;
+    }
+    .nav-link:hover::after {
+      width: 100%;
+    }
+
+    @keyframes badgePop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.32); }
+      100% { transform: scale(1); }
+    }
+    .badge-pop {
+      animation: badgePop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes spotlightFade {
+      from { opacity: 0.45; transform: scale(0.985); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .spotlight-enter {
+      animation: spotlightFade 0.38s ease-out;
+    }
+
+    .reveal-on-scroll {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal-on-scroll.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #f4f4f5; }
     ::-webkit-scrollbar-thumb { background: #d4d4d8; border-radius: 9999px; }
@@ -34,28 +116,50 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
+  <!-- ==================== BANDEAU D'ANNONCE ANIMÉ ==================== -->
+  <div id="announcement-bar" class="bg-emerald-950 text-emerald-50 text-[11px] sm:text-xs font-medium py-2 overflow-hidden border-b border-emerald-900/60 marquee-wrap">
+    <div class="marquee-track flex items-center gap-10 whitespace-nowrap">
+      <span class="inline-flex items-center gap-2"><i data-lucide="truck" class="w-3.5 h-3.5 text-emerald-300"></i> Livraison le jour même avant 16h</span>
+      <span class="text-emerald-600">•</span>
+      <span class="inline-flex items-center gap-2"><i data-lucide="message-circle" class="w-3.5 h-3.5 text-[#25D366]"></i> Commande directe &amp; rapide sur WhatsApp</span>
+      <span class="text-emerald-600">•</span>
+      <span class="inline-flex items-center gap-2"><i data-lucide="shield-check" class="w-3.5 h-3.5 text-amber-300"></i> Paiement Mobile Money (MTN / Moov) ou à la livraison</span>
+      <span class="text-emerald-600">•</span>
+      <span class="inline-flex items-center gap-2"><i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-300"></i> Articles sélectionnés avec soin &amp; stock en temps réel</span>
+      <span class="text-emerald-600">•</span>
+      <span class="inline-flex items-center gap-2"><i data-lucide="truck" class="w-3.5 h-3.5 text-emerald-300"></i> Livraison le jour même avant 16h</span>
+      <span class="text-emerald-600">•</span>
+      <span class="inline-flex items-center gap-2"><i data-lucide="message-circle" class="w-3.5 h-3.5 text-[#25D366]"></i> Commande directe &amp; rapide sur WhatsApp</span>
+      <span class="text-emerald-600">•</span>
+      <span class="inline-flex items-center gap-2"><i data-lucide="shield-check" class="w-3.5 h-3.5 text-amber-300"></i> Paiement Mobile Money (MTN / Moov) ou à la livraison</span>
+      <span class="text-emerald-600">•</span>
+      <span class="inline-flex items-center gap-2"><i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-300"></i> Articles sélectionnés avec soin &amp; stock en temps réel</span>
+      <span class="text-emerald-600">•</span>
+    </div>
+  </div>
+
   <!-- ==================== EN-TÊTE PUBLIC (VISITEURS) ==================== -->
-  <header id="public-header" class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-stone-200/80">
+  <header id="public-header" class="sticky top-0 z-30 bg-white/85 backdrop-blur-xl border-b border-stone-200/80 shadow-[0_2px_16px_-8px_rgba(0,0,0,0.08)]">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
       <a href="#top" class="flex items-center gap-3 min-w-0 group">
-        <div id="header-logo-wrap" class="w-9 h-9 rounded-xl bg-emerald-800 text-white flex items-center justify-center font-bold text-sm tracking-wider shrink-0 shadow-xs overflow-hidden group-hover:bg-emerald-700 transition-colors">
+        <div id="header-logo-wrap" class="w-10 h-10 rounded-xl bg-emerald-800 text-white flex items-center justify-center font-bold text-sm tracking-wider shrink-0 shadow-sm overflow-hidden group-hover:bg-emerald-700 group-hover:scale-105 transition-all">
           MB
         </div>
         <div class="flex items-center gap-2 truncate">
-          <span id="header-store-name" class="font-bold text-lg tracking-tight text-zinc-900">Ma Boutique</span>
-          <span id="header-store-city" class="hidden sm:inline-block text-[11px] font-medium px-2 py-0.5 rounded-full bg-stone-100 text-stone-600 border border-stone-200">Cotonou</span>
+          <span id="header-store-name" class="font-display font-bold text-lg sm:text-xl tracking-tight text-zinc-900">Ma Boutique</span>
+          <span id="header-store-city" class="hidden sm:inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200/80">Cotonou</span>
         </div>
       </a>
 
-      <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-zinc-600" aria-label="Navigation boutique">
-        <a href="#bienvenue" class="hover:text-emerald-800 transition-colors">Bienvenue</a>
-        <a href="#catalogue" class="hover:text-emerald-800 transition-colors">Catalogue</a>
-        <a href="#comment-commander" class="hover:text-emerald-800 transition-colors">Comment commander</a>
-        <a href="#engagements" class="hover:text-emerald-800 transition-colors">Engagements</a>
-        <a href="#contact" class="hover:text-emerald-800 transition-colors">Contact</a>
+      <nav class="hidden md:flex items-center gap-7 text-sm font-semibold text-zinc-600" aria-label="Navigation boutique">
+        <a href="#bienvenue" class="nav-link hover:text-emerald-800 transition-colors">Bienvenue</a>
+        <a href="#catalogue" class="nav-link hover:text-emerald-800 transition-colors">Catalogue</a>
+        <a href="#comment-commander" class="nav-link hover:text-emerald-800 transition-colors">Comment commander</a>
+        <a href="#engagements" class="nav-link hover:text-emerald-800 transition-colors">Engagements</a>
+        <a href="#contact" class="nav-link hover:text-emerald-800 transition-colors">Contact</a>
       </nav>
 
-      <button id="open-cart-btn" type="button" class="relative inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-zinc-900 hover:bg-emerald-800 text-white text-sm font-semibold transition-colors shrink-0 shadow-xs">
+      <button id="open-cart-btn" type="button" class="relative inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-zinc-900 hover:bg-emerald-800 text-white text-sm font-semibold transition-all hover:shadow-md active:scale-95 shrink-0 shadow-xs">
         <i data-lucide="shopping-bag" class="w-4 h-4"></i>
         <span>Panier</span>
         <span id="cart-badge" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-emerald-500 text-white text-xs font-bold">0</span>
@@ -89,14 +193,17 @@
     <!-- ==================== VUE 1 : BOUTIQUE VISITEURS ==================== -->
     <div id="view-shop">
       <section id="bienvenue" class="max-w-7xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8">
-        <div class="welcome-banner-bg relative rounded-3xl overflow-hidden shadow-xl border border-emerald-900/40 text-white">
-          <div class="relative z-10 px-6 py-10 sm:px-12 sm:py-14 lg:py-16 flex flex-col items-center text-center max-w-3xl mx-auto space-y-5">
-            <span class="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-amber-200 bg-white/10 backdrop-blur-sm border border-white/15 px-4 py-1.5 rounded-full">
+        <div class="welcome-banner-bg relative rounded-3xl overflow-hidden shadow-2xl border border-emerald-900/40 text-white">
+          <div class="pointer-events-none absolute -top-16 -left-16 w-64 h-64 rounded-full bg-emerald-400/15 blur-3xl animate-orb"></div>
+          <div class="pointer-events-none absolute -bottom-20 -right-12 w-72 h-72 rounded-full bg-amber-300/15 blur-3xl animate-orb-delayed"></div>
+
+          <div class="relative z-10 px-6 py-12 sm:px-12 sm:py-16 lg:py-20 flex flex-col items-center text-center max-w-3xl mx-auto space-y-5">
+            <span class="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-amber-200 bg-white/10 backdrop-blur-md border border-white/20 px-4 py-1.5 rounded-full shadow-sm">
               <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-300"></i>
               <span>Votre vitrine en ligne</span>
             </span>
 
-            <h2 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-[1.12] text-white">
+            <h2 class="font-display text-3xl sm:text-5xl lg:text-[3.25rem] font-bold tracking-tight leading-[1.1] text-white">
               Bienvenue sur <span id="welcome-store-name" class="text-emerald-300">Ma Boutique</span>
             </h2>
 
@@ -104,19 +211,19 @@
               Ici, chaque article est choisi avec exigence : accessoires élégants, maroquinerie artisanale, écouteurs high-tech, senteurs d'intérieur, soins naturels et saveurs locales. Parcourez librement nos rayons, remplissez votre panier sans créer de compte et finalisez votre commande en direct sur WhatsApp.
             </p>
 
-            <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1 text-xs font-medium text-emerald-100">
-              <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-black/25 border border-white/10">
+            <div class="flex flex-wrap items-center justify-center gap-2.5 pt-2 text-xs font-medium text-emerald-100">
+              <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-black/30 backdrop-blur-xs border border-white/15">
                 <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-300"></i> Articles vérifiés en stock
               </span>
-              <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-black/25 border border-white/10">
+              <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-black/30 backdrop-blur-xs border border-white/15">
                 <i data-lucide="zap" class="w-3.5 h-3.5 text-amber-300"></i> Commande sans inscription
               </span>
-              <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-black/25 border border-white/10">
+              <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-black/30 backdrop-blur-xs border border-white/15">
                 <i data-lucide="message-circle" class="w-3.5 h-3.5 text-[#25D366]"></i> Livraison &amp; paiement WhatsApp
               </span>
             </div>
 
-            <div class="pt-2 flex flex-col items-center gap-1 text-[11px] uppercase tracking-widest text-emerald-200/80">
+            <div class="pt-3 flex flex-col items-center gap-1 text-[11px] uppercase tracking-widest text-emerald-200/80">
               <span>Faites défiler pour découvrir</span>
               <i data-lucide="chevrons-down" class="w-4 h-4 animate-bounce text-emerald-300"></i>
             </div>
@@ -126,21 +233,28 @@
 
       <!-- Première Section (Fond Noir + Carrousel) -->
       <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-6 pb-8">
-        <div class="rounded-3xl bg-zinc-900 text-white overflow-hidden shadow-lg border border-zinc-800">
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center p-6 sm:p-10 lg:p-12">
+        <div class="relative rounded-3xl bg-zinc-950 text-white overflow-hidden shadow-2xl border border-zinc-800">
+          <div class="pointer-events-none absolute -top-24 right-1/3 w-80 h-80 rounded-full bg-emerald-500/10 blur-3xl"></div>
+          <div class="pointer-events-none absolute -bottom-24 left-10 w-72 h-72 rounded-full bg-amber-400/10 blur-3xl"></div>
+
+          <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center p-6 sm:p-10 lg:p-12">
             <div class="lg:col-span-7 space-y-5">
-              <h1 id="hero-title" class="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.12]">
+              <div class="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-widest text-emerald-300 bg-emerald-950/80 border border-emerald-800/70 px-3 py-1 rounded-full">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span>Sélection du moment</span>
+              </div>
+              <h1 id="hero-title" class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.12]">
                 Des articles choisis avec soin, livrés chez vous.
               </h1>
               <p class="text-zinc-300 text-sm sm:text-base max-w-xl leading-relaxed">
                 Découvrez la sélection <strong class="text-white" id="hero-brand-inline">Ma Boutique</strong> : accessoires, maroquinerie, soins naturels et gourmandises. Ajoutez vos coups de cœur au panier et finalisez votre commande en un clic sur WhatsApp.
               </p>
               <div class="flex flex-wrap items-center gap-3 pt-1">
-                <a href="#catalogue" class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white text-zinc-900 font-bold text-sm hover:bg-stone-100 transition-colors shadow-sm">
+                <a href="#catalogue" class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white text-zinc-900 font-bold text-sm hover:bg-emerald-50 hover:scale-[1.02] transition-all shadow-md">
                   <span>Explorer le catalogue</span>
                   <i data-lucide="arrow-down" class="w-4 h-4"></i>
                 </a>
-                <a href="#comment-commander" class="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-white font-semibold text-sm transition-colors">
+                <a href="#comment-commander" class="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-zinc-800/90 hover:bg-zinc-700 border border-zinc-700 text-white font-semibold text-sm transition-colors">
                   <i data-lucide="message-circle" class="w-4 h-4 text-[#25D366]"></i>
                   <span>Comment ça marche ?</span>
                 </a>
@@ -148,17 +262,17 @@
             </div>
 
             <div class="lg:col-span-5">
-              <div id="hero-spotlight" class="bg-zinc-800/80 backdrop-blur-md border border-zinc-700 rounded-2xl p-4 space-y-3"></div>
+              <div id="hero-spotlight" class="bg-zinc-900/90 backdrop-blur-md border border-zinc-700/80 rounded-2xl p-4 space-y-3 shadow-xl"></div>
             </div>
           </div>
         </div>
       </section>
 
       <!-- Section Engagements -->
-      <section id="engagements" class="max-w-7xl mx-auto px-4 sm:px-6 pb-10">
+      <section id="engagements" class="max-w-7xl mx-auto px-4 sm:px-6 pb-10 reveal-on-scroll">
         <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-          <div class="bg-white rounded-3xl border border-stone-200/90 p-6 sm:p-7 flex flex-col gap-3.5 shadow-2xs hover:shadow-md transition-shadow">
-            <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-800 flex items-center justify-center shrink-0">
+          <div class="group bg-white rounded-3xl border border-stone-200/90 p-6 sm:p-7 flex flex-col gap-3.5 shadow-2xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-800 flex items-center justify-center shrink-0 group-hover:bg-emerald-800 group-hover:text-white transition-colors">
               <i data-lucide="truck" class="w-6 h-6"></i>
             </div>
             <div class="space-y-1.5">
@@ -168,8 +282,8 @@
               </p>
             </div>
           </div>
-          <div class="bg-white rounded-3xl border border-stone-200/90 p-6 sm:p-7 flex flex-col gap-3.5 shadow-2xs hover:shadow-md transition-shadow">
-            <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-800 flex items-center justify-center shrink-0">
+          <div class="group bg-white rounded-3xl border border-stone-200/90 p-6 sm:p-7 flex flex-col gap-3.5 shadow-2xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-800 flex items-center justify-center shrink-0 group-hover:bg-emerald-800 group-hover:text-white transition-colors">
               <i data-lucide="message-circle" class="w-6 h-6"></i>
             </div>
             <div class="space-y-1.5">
@@ -179,8 +293,8 @@
               </p>
             </div>
           </div>
-          <div class="bg-white rounded-3xl border border-stone-200/90 p-6 sm:p-7 flex flex-col gap-3.5 shadow-2xs hover:shadow-md transition-shadow">
-            <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-800 flex items-center justify-center shrink-0">
+          <div class="group bg-white rounded-3xl border border-stone-200/90 p-6 sm:p-7 flex flex-col gap-3.5 shadow-2xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-800 flex items-center justify-center shrink-0 group-hover:bg-emerald-800 group-hover:text-white transition-colors">
               <i data-lucide="shield-check" class="w-6 h-6"></i>
             </div>
             <div class="space-y-1.5">
@@ -195,14 +309,24 @@
 
       <!-- Catalogue -->
       <section id="catalogue" class="max-w-7xl mx-auto px-4 sm:px-6 py-4 space-y-6">
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div>
             <span class="text-xs font-bold uppercase tracking-widest text-emerald-800">Notre sélection</span>
-            <h2 class="text-2xl sm:text-3xl font-bold text-zinc-900 tracking-tight mt-0.5">Catalogue des articles</h2>
+            <div class="flex flex-wrap items-baseline gap-3 mt-0.5">
+              <h2 class="font-display text-2xl sm:text-3xl font-bold text-zinc-900 tracking-tight">Catalogue des articles</h2>
+              <span id="catalog-count-label" class="text-xs font-semibold text-zinc-500 bg-stone-100 border border-stone-200 px-2.5 py-1 rounded-full">0 article</span>
+            </div>
           </div>
-          <div class="relative w-full md:w-80">
-            <i data-lucide="search" class="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-            <input id="search-input" type="text" placeholder="Rechercher un article..." class="w-full pl-10 pr-4 py-2.5 rounded-full border border-stone-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:border-emerald-700 shadow-2xs" />
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full lg:w-auto">
+            <div class="relative flex-1 sm:w-72">
+              <i data-lucide="search" class="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="search-input" type="text" placeholder="Rechercher un article..." class="w-full pl-10 pr-4 py-2.5 rounded-full border border-stone-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:border-emerald-700 shadow-2xs" />
+            </div>
+            <select id="sort-select" aria-label="Trier les articles" class="px-4 py-2.5 rounded-full border border-stone-200 bg-white text-xs font-semibold text-zinc-700 focus:outline-none focus:ring-2 focus:ring-emerald-700 shadow-2xs cursor-pointer">
+              <option value="default">Tri : Par défaut</option>
+              <option value="price-asc">Prix : Croissant</option>
+              <option value="price-desc">Prix : Décroissant</option>
+            </select>
           </div>
         </div>
 
@@ -222,26 +346,26 @@
       </section>
 
       <!-- Comment commander -->
-      <section id="comment-commander" class="max-w-7xl mx-auto px-4 sm:px-6 py-10">
+      <section id="comment-commander" class="max-w-7xl mx-auto px-4 sm:px-6 py-10 reveal-on-scroll">
         <div class="bg-white rounded-3xl border border-stone-200/90 p-6 sm:p-10 shadow-2xs space-y-8">
           <div class="max-w-xl space-y-1.5">
             <span class="text-xs font-bold uppercase tracking-widest text-emerald-800">Simple &amp; Rapide</span>
-            <h2 class="text-2xl font-bold text-zinc-900">Comment passer commande ?</h2>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-zinc-900">Comment passer commande ?</h2>
             <p class="text-sm text-zinc-500">Aucun compte à créer. Votre commande part directement sur notre WhatsApp en trois étapes.</p>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div class="p-5 rounded-2xl bg-[#faf9f6] border border-stone-200/70 space-y-2.5">
-              <div class="w-8 h-8 rounded-full bg-emerald-800 text-white font-bold text-sm flex items-center justify-center">1</div>
+            <div class="p-5 rounded-2xl bg-[#faf9f6] border border-stone-200/70 space-y-2.5 hover:border-emerald-700/40 transition-colors">
+              <div class="w-9 h-9 rounded-full bg-emerald-800 text-white font-bold text-sm flex items-center justify-center shadow-xs">1</div>
               <h3 class="font-bold text-base text-zinc-900">Remplissez votre panier</h3>
               <p class="text-xs text-zinc-600 leading-relaxed">Parcourez les articles disponibles, consultez les descriptions et ajoutez les quantités souhaitées.</p>
             </div>
-            <div class="p-5 rounded-2xl bg-[#faf9f6] border border-stone-200/70 space-y-2.5">
-              <div class="w-8 h-8 rounded-full bg-emerald-800 text-white font-bold text-sm flex items-center justify-center">2</div>
+            <div class="p-5 rounded-2xl bg-[#faf9f6] border border-stone-200/70 space-y-2.5 hover:border-emerald-700/40 transition-colors">
+              <div class="w-9 h-9 rounded-full bg-emerald-800 text-white font-bold text-sm flex items-center justify-center shadow-xs">2</div>
               <h3 class="font-bold text-base text-zinc-900">Indiquez votre adresse</h3>
               <p class="text-xs text-zinc-600 leading-relaxed">Ouvrez le panier et renseignez votre nom, votre numéro de téléphone et votre adresse de livraison.</p>
             </div>
-            <div class="p-5 rounded-2xl bg-[#faf9f6] border border-stone-200/70 space-y-2.5">
-              <div class="w-8 h-8 rounded-full bg-[#25D366] text-white font-bold text-sm flex items-center justify-center">3</div>
+            <div class="p-5 rounded-2xl bg-[#faf9f6] border border-stone-200/70 space-y-2.5 hover:border-emerald-700/40 transition-colors">
+              <div class="w-9 h-9 rounded-full bg-[#25D366] text-white font-bold text-sm flex items-center justify-center shadow-xs">3</div>
               <h3 class="font-bold text-base text-zinc-900">Validez sur WhatsApp</h3>
               <p class="text-xs text-zinc-600 leading-relaxed">Vous êtes redirigé vers WhatsApp avec la liste et les prix déjà prêts pour organiser la livraison et le paiement.</p>
             </div>
@@ -250,11 +374,11 @@
       </section>
 
       <!-- Avis clients -->
-      <section id="avis-clients" class="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+      <section id="avis-clients" class="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6 reveal-on-scroll">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
             <span class="text-xs font-bold uppercase tracking-widest text-emerald-800">Satisfaction</span>
-            <h2 class="text-2xl sm:text-3xl font-bold text-zinc-900 tracking-tight mt-0.5">Avis de nos clients</h2>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-zinc-900 tracking-tight mt-0.5">Avis de nos clients</h2>
           </div>
           <div class="flex flex-wrap items-center gap-3">
             <div class="inline-flex items-center gap-2.5 bg-white border border-stone-200 rounded-full px-4 py-2 shadow-2xs">
@@ -312,11 +436,11 @@
       </section>
 
       <!-- Nous contacter -->
-      <section id="contact" class="max-w-7xl mx-auto px-4 sm:px-6 pt-4 pb-8">
+      <section id="contact" class="max-w-7xl mx-auto px-4 sm:px-6 pt-4 pb-8 reveal-on-scroll">
         <div class="bg-white rounded-3xl border border-stone-200/90 p-6 sm:p-8 shadow-2xs grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
           <div class="lg:col-span-6 space-y-2.5">
             <span class="text-xs font-bold uppercase tracking-widest text-emerald-800">Une question ?</span>
-            <h2 class="text-xl sm:text-2xl font-bold text-zinc-900">Nous contacter</h2>
+            <h2 class="font-display text-xl sm:text-2xl font-bold text-zinc-900">Nous contacter</h2>
             <p class="text-sm text-zinc-600 leading-relaxed">
               Besoin d'un renseignement sur un article, un délai de livraison ou une commande spéciale ? Écrivez-nous directement sur WhatsApp, notre équipe vous répond rapidement.
             </p>
@@ -512,7 +636,7 @@
       <div class="md:col-span-5 space-y-3">
         <div class="flex items-center gap-2.5">
           <div id="footer-logo-wrap" class="w-8 h-8 rounded-lg bg-emerald-700 text-white flex items-center justify-center font-bold text-xs tracking-wider overflow-hidden shrink-0">MB</div>
-          <span id="footer-store-name" class="font-bold text-lg text-white">Ma Boutique</span>
+          <span id="footer-store-name" class="font-display font-bold text-lg text-white">Ma Boutique</span>
         </div>
         <p class="text-xs text-zinc-400 leading-relaxed max-w-sm">
           Boutique en ligne dédiée aux produits sélectionnés avec soin. Commandez facilement et finalisez votre livraison et votre paiement directement sur WhatsApp.
@@ -560,6 +684,33 @@
       </div>
     </div>
   </footer>
+
+  <!-- ==================== MODALE APERÇU RAPIDE PRODUIT ==================== -->
+  <div id="quickview-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-zinc-950/65 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border border-stone-200 overflow-hidden grid grid-cols-1 sm:grid-cols-2">
+      <div class="relative bg-stone-100 min-h-[240px] sm:min-h-[340px]">
+        <img id="qv-img" src="" alt="" class="w-full h-full object-cover" />
+        <div id="qv-placeholder" class="hidden w-full h-full items-center justify-center text-emerald-700 bg-gradient-to-br from-emerald-50 to-stone-100">
+          <i data-lucide="package" class="w-16 h-16"></i>
+        </div>
+        <span id="qv-category" class="absolute top-3 left-3 px-3 py-1 rounded-full bg-white/95 text-[11px] font-bold text-zinc-800 shadow-xs"></span>
+      </div>
+      <div class="p-6 flex flex-col justify-between gap-5">
+        <div class="space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div id="qv-status-badge"></div>
+            <button id="close-quickview-modal" type="button" class="p-1.5 rounded-xl text-zinc-400 hover:text-zinc-900 hover:bg-stone-100 transition-colors" aria-label="Fermer l'aperçu">
+              <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+          </div>
+          <h3 id="qv-title" class="font-display text-xl font-bold text-zinc-900 leading-snug"></h3>
+          <div id="qv-price" class="text-2xl font-extrabold text-emerald-800"></div>
+          <p id="qv-desc" class="text-sm text-zinc-600 leading-relaxed"></p>
+        </div>
+        <div id="qv-action-wrap" class="pt-4 border-t border-stone-100"></div>
+      </div>
+    </div>
+  </div>
 
   <!-- ==================== MODALE CONNEXION GÉRANT ==================== -->
   <div id="admin-login-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-zinc-950/60 backdrop-blur-xs">
@@ -707,6 +858,11 @@
     </div>
   </div>
 
+  <!-- Bouton Retour en haut -->
+  <button id="back-to-top-btn" type="button" aria-label="Retour en haut" class="fixed bottom-5 right-5 z-30 hidden w-11 h-11 rounded-full bg-zinc-900 hover:bg-emerald-800 text-white shadow-lg items-center justify-center transition-all hover:scale-105">
+    <i data-lucide="arrow-up" class="w-5 h-5"></i>
+  </button>
+
   <!-- Notification Toast -->
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-zinc-900 text-white text-sm font-medium px-4 py-2.5 rounded-full shadow-lg items-center gap-2">
     <i data-lucide="check" class="w-4 h-4 text-emerald-400"></i>
@@ -715,8 +871,6 @@
 
   <script>
     (function () {
-        
-        
       // ============================================================
       // COLLEZ VOS 2 CLÉS SUPABASE ICI (Project Settings -> API)
       // ============================================================
@@ -790,6 +944,8 @@
         cart: {},
         searchQuery: '',
         selectedCategory: 'Tous',
+        sortOrder: 'default',
+        quickViewProductId: null,
         selectedReviewRating: 5,
         customer: { name: '', phone: '', address: '', payment: 'Mobile Money (MTN / Moov)', note: '' },
         pendingProductBlob: null,
@@ -977,6 +1133,7 @@
       function showView(view) {
         state.activeView = view;
         const isAdmin = view === 'admin' && state.isAdminAuthenticated;
+        document.getElementById('announcement-bar').classList.toggle('hidden', isAdmin);
         document.getElementById('view-shop').classList.toggle('hidden', isAdmin);
         document.getElementById('public-header').classList.toggle('hidden', isAdmin);
         document.getElementById('public-footer').classList.toggle('hidden', isAdmin);
@@ -1015,28 +1172,39 @@
           spotlight.innerHTML = '';
           return;
         }
-        spotlightIndex = spotlightIndex % items.length;
+        spotlightIndex = ((spotlightIndex % items.length) + items.length) % items.length;
         const featured = items[spotlightIndex];
         const dotsHtml = items.map((_, idx) =>
-          `<button type="button" data-slide="${idx}" class="h-1.5 rounded-full transition-all ${idx === spotlightIndex ? 'w-5 bg-white' : 'w-1.5 bg-white/40'}"></button>`
+          `<button type="button" data-slide="${idx}" aria-label="Article ${idx + 1}" class="h-1.5 rounded-full transition-all ${idx === spotlightIndex ? 'w-5 bg-white' : 'w-1.5 bg-white/40 hover:bg-white/70'}"></button>`
         ).join('');
 
         spotlight.innerHTML = `
-          <div class="relative rounded-xl overflow-hidden bg-zinc-950/50">
-            ${featured.image
-              ? `<img src="${escapeHtml(featured.image)}" alt="${escapeHtml(featured.name)}" class="w-full h-52 sm:h-56 object-cover" />`
-              : `<div class="w-full h-52 flex items-center justify-center text-zinc-400"><i data-lucide="package" class="w-10 h-10"></i></div>`}
-            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/95 text-zinc-900 text-[11px] font-bold">En vedette · ${spotlightIndex + 1}/${items.length}</span>
-            <div class="absolute bottom-2.5 left-1/2 -translate-x-1/2 flex items-center gap-1.5 bg-black/40 px-2.5 py-1 rounded-full">${dotsHtml}</div>
-          </div>
-          <div class="flex items-center justify-between gap-3 pt-1">
-            <div class="min-w-0">
-              <div class="font-bold text-sm text-white truncate">${escapeHtml(featured.name)}</div>
-              <div class="text-xs text-zinc-400">${escapeHtml(featured.category)}</div>
+          <div class="spotlight-enter space-y-3">
+            <div class="relative rounded-xl overflow-hidden bg-zinc-950/60 group">
+              ${featured.image
+                ? `<img src="${escapeHtml(featured.image)}" alt="${escapeHtml(featured.name)}" class="w-full h-52 sm:h-60 object-cover group-hover:scale-105 transition-transform duration-500 cursor-pointer" data-quickview="${escapeHtml(featured.id)}" />`
+                : `<div class="w-full h-52 sm:h-60 flex items-center justify-center text-zinc-400 cursor-pointer" data-quickview="${escapeHtml(featured.id)}"><i data-lucide="package" class="w-10 h-10"></i></div>`}
+              <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/95 text-zinc-900 text-[11px] font-bold shadow-xs">En vedette · ${spotlightIndex + 1}/${items.length}</span>
+              ${items.length > 1 ? `
+                <button type="button" data-slide-dir="prev" aria-label="Article précédent" class="absolute left-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/50 hover:bg-black/80 text-white flex items-center justify-center transition-colors backdrop-blur-xs">
+                  <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                </button>
+                <button type="button" data-slide-dir="next" aria-label="Article suivant" class="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/50 hover:bg-black/80 text-white flex items-center justify-center transition-colors backdrop-blur-xs">
+                  <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </button>
+              ` : ''}
+              <div class="absolute bottom-2.5 left-1/2 -translate-x-1/2 flex items-center gap-1.5 bg-black/45 backdrop-blur-xs px-2.5 py-1 rounded-full">${dotsHtml}</div>
             </div>
-            <div class="font-extrabold text-base text-white shrink-0">${formatPrice(featured.price)}</div>
+            <div class="flex items-center justify-between gap-3 pt-1">
+              <button type="button" data-quickview="${escapeHtml(featured.id)}" class="min-w-0 text-left group/title">
+                <div class="font-bold text-sm text-white truncate group-hover/title:text-emerald-300 transition-colors">${escapeHtml(featured.name)}</div>
+                <div class="text-xs text-zinc-400">${escapeHtml(featured.category)} · Voir la fiche</div>
+              </button>
+              <div class="font-extrabold text-base text-emerald-300 shrink-0">${formatPrice(featured.price)}</div>
+            </div>
           </div>
         `;
+        refreshIcons();
       }
 
       function startSpotlightAutoplay() {
@@ -1048,7 +1216,7 @@
             spotlightIndex = (spotlightIndex + 1) % count;
             renderHeroSpotlight();
           }
-        }, 3200);
+        }, 3600);
       }
 
       function renderFilters() {
@@ -1056,27 +1224,50 @@
         if (!categories.includes(state.selectedCategory)) state.selectedCategory = 'Tous';
         document.getElementById('category-pills').innerHTML = categories.map(cat => {
           const active = state.selectedCategory === cat;
-          return `<button type="button" data-cat="${escapeHtml(cat)}" class="cat-pill px-4 py-2 rounded-full text-xs font-semibold transition-all ${active ? 'bg-emerald-800 text-white shadow-xs' : 'bg-white text-zinc-700 border border-stone-200 hover:border-emerald-700'}">${escapeHtml(cat)}</button>`;
+          return `<button type="button" data-cat="${escapeHtml(cat)}" class="cat-pill px-4 py-2 rounded-full text-xs font-semibold transition-all ${active ? 'bg-emerald-800 text-white shadow-sm scale-[1.02]' : 'bg-white text-zinc-700 border border-stone-200 hover:border-emerald-700 hover:text-emerald-800'}">${escapeHtml(cat)}</button>`;
         }).join('');
       }
 
       function getStatusBadgeHtml(product) {
-        if (isProductOutOfStock(product)) return `<span class="px-2.5 py-1 rounded-full bg-rose-600 text-white text-[11px] font-bold">Stock épuisé</span>`;
-        if (product.status === 'Stock faible' || Number(product.stock) <= 3) return `<span class="px-2.5 py-1 rounded-full bg-amber-500 text-white text-[11px] font-bold">Plus que ${Number(product.stock)} en stock</span>`;
-        return `<span class="px-2.5 py-1 rounded-full bg-emerald-800/90 text-white text-[11px] font-semibold">En stock (${Number(product.stock)})</span>`;
+        if (isProductOutOfStock(product)) return `<span class="px-2.5 py-1 rounded-full bg-rose-600 text-white text-[11px] font-bold shadow-xs">Stock épuisé</span>`;
+        if (product.status === 'Stock faible' || Number(product.stock) <= 3) return `<span class="px-2.5 py-1 rounded-full bg-amber-500 text-white text-[11px] font-bold shadow-xs">Plus que ${Number(product.stock)} en stock</span>`;
+        return `<span class="px-2.5 py-1 rounded-full bg-emerald-800/90 text-white text-[11px] font-semibold shadow-xs">En stock (${Number(product.stock)})</span>`;
+      }
+
+      function buildProductActionMarkup(product, compact) {
+        const outOfStock = isProductOutOfStock(product);
+        const qty = state.cart[product.id] || 0;
+        if (outOfStock) {
+          return `<button type="button" disabled class="w-full py-2.5 px-4 rounded-xl bg-stone-200 text-stone-500 text-sm font-semibold cursor-not-allowed flex items-center justify-center gap-2"><i data-lucide="ban" class="w-4 h-4"></i><span>Stock épuisé</span></button>`;
+        }
+        if (qty > 0) {
+          return `<div class="flex items-center justify-between bg-emerald-50 border border-emerald-200 rounded-xl p-1"><button type="button" data-action="dec" data-id="${escapeHtml(product.id)}" class="w-8 h-8 rounded-lg bg-white hover:bg-emerald-100 text-emerald-800 font-bold transition-colors">-</button><span class="text-sm font-bold text-emerald-950">${qty} ${compact ? 'au panier' : 'dans le panier'}</span><button type="button" data-action="inc" data-id="${escapeHtml(product.id)}" class="w-8 h-8 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-white font-bold transition-colors">+</button></div>`;
+        }
+        return `<button type="button" data-action="add" data-id="${escapeHtml(product.id)}" class="w-full py-2.5 px-4 rounded-xl bg-zinc-900 hover:bg-emerald-800 text-white text-sm font-semibold transition-all active:scale-[0.98] flex items-center justify-center gap-2"><i data-lucide="shopping-bag" class="w-4 h-4"></i><span>Ajouter au panier</span></button>`;
       }
 
       function renderProducts() {
         renderHeroSpotlight();
         const grid = document.getElementById('products-grid');
         const emptyState = document.getElementById('empty-shop-state');
+        const countLabel = document.getElementById('catalog-count-label');
         const q = state.searchQuery.trim().toLowerCase();
 
-        const filtered = state.products.filter(p => {
+        let filtered = state.products.filter(p => {
           const matchCat = state.selectedCategory === 'Tous' || p.category === state.selectedCategory;
           const matchSearch = !q || p.name.toLowerCase().includes(q) || (p.description || '').toLowerCase().includes(q) || p.category.toLowerCase().includes(q);
           return matchCat && matchSearch;
         });
+
+        if (state.sortOrder === 'price-asc') {
+          filtered = [...filtered].sort((a, b) => Number(a.price) - Number(b.price));
+        } else if (state.sortOrder === 'price-desc') {
+          filtered = [...filtered].sort((a, b) => Number(b.price) - Number(a.price));
+        }
+
+        if (countLabel) {
+          countLabel.textContent = `${filtered.length} ${filtered.length > 1 ? 'articles' : 'article'}`;
+        }
 
         if (!filtered.length) {
           grid.innerHTML = '';
@@ -1085,39 +1276,89 @@
           emptyState.classList.add('hidden');
           grid.innerHTML = filtered.map(p => {
             const outOfStock = isProductOutOfStock(p);
-            const qty = state.cart[p.id] || 0;
             const imgMarkup = p.image
               ? `<img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" class="w-full h-56 object-cover ${outOfStock ? 'grayscale opacity-65' : 'group-hover:scale-105'} transition-transform duration-500" />`
               : `<div class="w-full h-56 bg-gradient-to-br from-emerald-50 to-stone-100 flex items-center justify-center text-emerald-700"><i data-lucide="package" class="w-12 h-12"></i></div>`;
 
-            let actionMarkup = outOfStock
-              ? `<button type="button" disabled class="w-full py-2.5 px-4 rounded-xl bg-stone-200 text-stone-500 text-sm font-semibold cursor-not-allowed flex items-center justify-center gap-2"><i data-lucide="ban" class="w-4 h-4"></i><span>Stock épuisé</span></button>`
-              : qty > 0
-                ? `<div class="flex items-center justify-between bg-emerald-50 border border-emerald-200 rounded-xl p-1"><button type="button" data-action="dec" data-id="${escapeHtml(p.id)}" class="w-8 h-8 rounded-lg bg-white text-emerald-800 font-bold">-</button><span class="text-sm font-bold text-emerald-950">${qty} dans le panier</span><button type="button" data-action="inc" data-id="${escapeHtml(p.id)}" class="w-8 h-8 rounded-lg bg-emerald-800 text-white font-bold">+</button></div>`
-                : `<button type="button" data-action="add" data-id="${escapeHtml(p.id)}" class="w-full py-2.5 px-4 rounded-xl bg-zinc-900 hover:bg-emerald-800 text-white text-sm font-semibold transition-colors flex items-center justify-center gap-2"><i data-lucide="shopping-bag" class="w-4 h-4"></i><span>Ajouter au panier</span></button>`;
-
             return `
-              <article class="group bg-white rounded-2xl border border-stone-200/90 overflow-hidden shadow-2xs hover:shadow-lg transition-all duration-300 flex flex-col">
-                <div class="relative overflow-hidden bg-stone-100">
+              <article class="group bg-white rounded-2xl border border-stone-200/90 overflow-hidden shadow-2xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col">
+                <div class="relative overflow-hidden bg-stone-100 cursor-pointer" data-quickview="${escapeHtml(p.id)}">
                   ${imgMarkup}
-                  <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/95 text-[11px] font-semibold text-zinc-800">${escapeHtml(p.category)}</span>
+                  <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/95 text-[11px] font-semibold text-zinc-800 shadow-xs">${escapeHtml(p.category)}</span>
                   <div class="absolute top-3 right-3">${getStatusBadgeHtml(p)}</div>
+                  <div class="absolute inset-x-0 bottom-3 flex justify-center opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-300 pointer-events-none">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-zinc-900/85 backdrop-blur-sm text-white text-[11px] font-semibold shadow-md">
+                      <i data-lucide="eye" class="w-3.5 h-3.5"></i> Aperçu rapide
+                    </span>
+                  </div>
                 </div>
                 <div class="p-5 flex-1 flex flex-col justify-between gap-4">
                   <div class="space-y-1.5">
-                    <h3 class="font-bold text-base text-zinc-900">${escapeHtml(p.name)}</h3>
-                    <p class="text-xs text-zinc-600 leading-relaxed">${escapeHtml(p.description || '')}</p>
+                    <h3 class="font-bold text-base text-zinc-900 cursor-pointer hover:text-emerald-800 transition-colors" data-quickview="${escapeHtml(p.id)}">${escapeHtml(p.name)}</h3>
+                    <p class="text-xs text-zinc-600 leading-relaxed line-clamp-2">${escapeHtml(p.description || '')}</p>
                   </div>
                   <div class="space-y-3 pt-3 border-t border-stone-100">
-                    <div class="text-lg font-extrabold text-zinc-900">${formatPrice(p.price)}</div>
-                    ${actionMarkup}
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="text-lg font-extrabold text-zinc-900">${formatPrice(p.price)}</div>
+                      <button type="button" data-quickview="${escapeHtml(p.id)}" class="text-xs font-semibold text-emerald-800 hover:underline">Détails</button>
+                    </div>
+                    ${buildProductActionMarkup(p, false)}
                   </div>
                 </div>
               </article>
             `;
           }).join('');
         }
+        if (state.quickViewProductId) {
+          renderQuickViewModal(state.quickViewProductId);
+        }
         refreshIcons();
+      }
+
+      function renderQuickViewModal(productId) {
+        const product = state.products.find(p => p.id === productId);
+        const modal = document.getElementById('quickview-modal');
+        if (!product) {
+          state.quickViewProductId = null;
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+          return;
+        }
+        state.quickViewProductId = product.id;
+        const outOfStock = isProductOutOfStock(product);
+        const imgEl = document.getElementById('qv-img');
+        const phEl = document.getElementById('qv-placeholder');
+
+        if (product.image) {
+          imgEl.src = product.image;
+          imgEl.alt = product.name;
+          imgEl.className = `w-full h-full object-cover ${outOfStock ? 'grayscale opacity-70' : ''}`;
+          imgEl.classList.remove('hidden');
+          phEl.classList.add('hidden');
+          phEl.classList.remove('flex');
+        } else {
+          imgEl.classList.add('hidden');
+          phEl.classList.remove('hidden');
+          phEl.classList.add('flex');
+        }
+
+        document.getElementById('qv-category').textContent = product.category;
+        document.getElementById('qv-status-badge').innerHTML = getStatusBadgeHtml(product);
+        document.getElementById('qv-title').textContent = product.name;
+        document.getElementById('qv-price').textContent = formatPrice(product.price);
+        document.getElementById('qv-desc').textContent = product.description || '';
+        document.getElementById('qv-action-wrap').innerHTML = buildProductActionMarkup(product, false);
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        refreshIcons();
+      }
+
+      function closeQuickViewModal() {
+        state.quickViewProductId = null;
+        const modal = document.getElementById('quickview-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
       }
 
       function renderReviews() {
@@ -1133,7 +1374,7 @@
             idx < rating ? '<i data-lucide="star" class="w-4 h-4 fill-amber-400 text-amber-400"></i>' : '<i data-lucide="star" class="w-4 h-4 text-stone-300"></i>'
           ).join('');
           return `
-            <article class="bg-white rounded-2xl border border-stone-200/90 p-6 shadow-2xs space-y-3.5 flex flex-col justify-between">
+            <article class="bg-white rounded-2xl border border-stone-200/90 p-6 shadow-2xs hover:shadow-md transition-shadow space-y-3.5 flex flex-col justify-between">
               <div class="space-y-3.5">
                 <div class="flex items-center justify-between">
                   <div class="flex items-center gap-0.5">${starsHtml}</div>
@@ -1173,13 +1414,19 @@
         if (changed) saveLocalState();
       }
 
-      function updateCartBadge() {
+      function updateCartBadge(animate) {
         let totalQty = 0;
         for (const [pid, qty] of Object.entries(state.cart)) {
           const p = state.products.find(item => item.id === pid);
           if (p && !isProductOutOfStock(p) && qty > 0) totalQty += qty;
         }
-        document.getElementById('cart-badge').textContent = totalQty;
+        const badge = document.getElementById('cart-badge');
+        badge.textContent = totalQty;
+        if (animate) {
+          badge.classList.remove('badge-pop');
+          void badge.offsetWidth;
+          badge.classList.add('badge-pop');
+        }
       }
 
       function getCartItems() {
@@ -1305,6 +1552,48 @@
         refreshIcons();
       }
 
+      function handleProductCartAction(id, action) {
+        const product = state.products.find(p => p.id === id);
+        if (!product || isProductOutOfStock(product)) return;
+        const cur = state.cart[id] || 0;
+        if (action === 'add' || action === 'inc') {
+          if (cur >= product.stock) return showToast(`Stock maximum atteint (${product.stock})`);
+          state.cart[id] = cur + 1;
+          if (action === 'add') showToast('Article ajouté au panier');
+        } else if (action === 'dec') {
+          state.cart[id] = Math.max(0, cur - 1);
+          if (state.cart[id] === 0) delete state.cart[id];
+        }
+        saveLocalState();
+        updateCartBadge(true);
+        renderProducts();
+      }
+
+      function setupScrollEnhancements() {
+        const backBtn = document.getElementById('back-to-top-btn');
+        window.addEventListener('scroll', () => {
+          const show = window.scrollY > 420 && state.activeView === 'shop';
+          backBtn.classList.toggle('hidden', !show);
+          backBtn.classList.toggle('flex', show);
+        }, { passive: true });
+        backBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+        const revealEls = document.querySelectorAll('.reveal-on-scroll');
+        if ('IntersectionObserver' in window) {
+          const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                observer.unobserve(entry.target);
+              }
+            });
+          }, { threshold: 0.08 });
+          revealEls.forEach(el => observer.observe(el));
+        } else {
+          revealEls.forEach(el => el.classList.add('is-visible'));
+        }
+      }
+
       function bindEvents() {
         document.getElementById('hidden-admin-link').addEventListener('click', (e) => {
           e.preventDefault();
@@ -1374,6 +1663,7 @@
         document.getElementById('cart-backdrop').addEventListener('click', closeCart);
 
         document.getElementById('search-input').addEventListener('input', (e) => { state.searchQuery = e.target.value; renderProducts(); });
+        document.getElementById('sort-select').addEventListener('change', (e) => { state.sortOrder = e.target.value; renderProducts(); });
         document.getElementById('category-pills').addEventListener('click', (e) => {
           const btn = e.target.closest('.cat-pill');
           if (!btn) return;
@@ -1381,28 +1671,32 @@
           renderFilters(); renderProducts();
         });
         document.getElementById('reset-filters-btn').addEventListener('click', () => {
-          state.searchQuery = ''; state.selectedCategory = 'Tous';
+          state.searchQuery = ''; state.selectedCategory = 'Tous'; state.sortOrder = 'default';
           document.getElementById('search-input').value = '';
+          document.getElementById('sort-select').value = 'default';
           renderFilters(); renderProducts();
         });
 
         document.getElementById('products-grid').addEventListener('click', (e) => {
           const btn = e.target.closest('button[data-action]');
-          if (!btn) return;
-          const id = btn.getAttribute('data-id');
-          const action = btn.getAttribute('data-action');
-          const product = state.products.find(p => p.id === id);
-          if (!product || isProductOutOfStock(product)) return;
-          const cur = state.cart[id] || 0;
-          if (action === 'add' || action === 'inc') {
-            if (cur >= product.stock) return showToast(`Stock maximum atteint (${product.stock})`);
-            state.cart[id] = cur + 1;
-            if (action === 'add') showToast('Article ajouté au panier');
-          } else if (action === 'dec') {
-            state.cart[id] = Math.max(0, cur - 1);
-            if (state.cart[id] === 0) delete state.cart[id];
+          if (btn) {
+            handleProductCartAction(btn.getAttribute('data-id'), btn.getAttribute('data-action'));
+            return;
           }
-          saveLocalState(); updateCartBadge(); renderProducts();
+          const qvTrigger = e.target.closest('[data-quickview]');
+          if (qvTrigger) {
+            renderQuickViewModal(qvTrigger.getAttribute('data-quickview'));
+          }
+        });
+
+        document.getElementById('qv-action-wrap').addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-action]');
+          if (!btn) return;
+          handleProductCartAction(btn.getAttribute('data-id'), btn.getAttribute('data-action'));
+        });
+        document.getElementById('close-quickview-modal').addEventListener('click', closeQuickViewModal);
+        document.getElementById('quickview-modal').addEventListener('click', (e) => {
+          if (e.target.id === 'quickview-modal') closeQuickViewModal();
         });
 
         document.getElementById('cart-items-container').addEventListener('click', (e) => {
@@ -1620,9 +1914,22 @@
 
         document.getElementById('hero-spotlight').addEventListener('click', (e) => {
           const dot = e.target.closest('button[data-slide]');
-          if (!dot) return;
-          spotlightIndex = parseInt(dot.getAttribute('data-slide'), 10) || 0;
-          renderHeroSpotlight(); startSpotlightAutoplay();
+          if (dot) {
+            spotlightIndex = parseInt(dot.getAttribute('data-slide'), 10) || 0;
+            renderHeroSpotlight(); startSpotlightAutoplay();
+            return;
+          }
+          const dirBtn = e.target.closest('button[data-slide-dir]');
+          if (dirBtn) {
+            const dir = dirBtn.getAttribute('data-slide-dir');
+            spotlightIndex += (dir === 'next' ? 1 : -1);
+            renderHeroSpotlight(); startSpotlightAutoplay();
+            return;
+          }
+          const qvTrigger = e.target.closest('[data-quickview]');
+          if (qvTrigger) {
+            renderQuickViewModal(qvTrigger.getAttribute('data-quickview'));
+          }
         });
 
         document.getElementById('quick-contact-form').addEventListener('submit', (e) => {
@@ -1634,6 +1941,8 @@
           try { window.open(waUrl, '_blank', 'noopener,noreferrer'); } catch (err) {}
           document.getElementById('contact-msg-input').value = '';
         });
+
+        setupScrollEnhancements();
       }
 
       // 1. Affichage immédiat et liaison des boutons (ne dépend jamais du réseau)
